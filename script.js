@@ -1,42 +1,68 @@
-// Your code here.
-const slider = document.querySelector(".items");
+const container = document.querySelector(".items");
+const cubes = document.querySelectorAll(".item");
 
-let isDown = false;
-let startX;
-let scrollLeft;
+let selectedCube = null;
 
-// Mouse Down
-slider.addEventListener("mousedown", function(e) {
-    isDown = true;
-    slider.classList.add("active");
+let startX = 0;
+let startY = 0;
 
-    startX = e.pageX - slider.offsetLeft;
-    scrollLeft = slider.scrollLeft;
+let initialLeft = 0;
+let initialTop = 0;
+
+// Select a cube
+cubes.forEach(function(cube) {
+
+    cube.addEventListener("mousedown", function(e) {
+
+        selectedCube = cube;
+
+        startX = e.clientX;
+        startY = e.clientY;
+
+        initialLeft = parseFloat(getComputedStyle(cube).left) || 0;
+        initialTop = parseFloat(getComputedStyle(cube).top) || 0;
+
+        container.classList.add("active");
+
+        e.preventDefault();
+
+    });
+
 });
 
-// Mouse Leave
-slider.addEventListener("mouseleave", function() {
-    isDown = false;
-    slider.classList.remove("active");
+// Move the selected cube
+document.addEventListener("mousemove", function(e) {
+
+    if (!selectedCube) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const cubeRect = selectedCube.getBoundingClientRect();
+
+    let moveX = e.clientX - startX;
+    let moveY = e.clientY - startY;
+
+    // Boundary conditions
+    const minX = containerRect.left - cubeRect.left;
+    const maxX = containerRect.right - cubeRect.right;
+
+    const minY = containerRect.top - cubeRect.top;
+    const maxY = containerRect.bottom - cubeRect.bottom;
+
+    moveX = Math.max(minX, Math.min(moveX, maxX));
+    moveY = Math.max(minY, Math.min(moveY, maxY));
+
+    selectedCube.style.position = "relative";
+
+    selectedCube.style.left = (initialLeft + moveX) + "px";
+    selectedCube.style.top = (initialTop + moveY) + "px";
+
 });
 
-// Mouse Up
-slider.addEventListener("mouseup", function() {
-    isDown = false;
-    slider.classList.remove("active");
-});
+// Release the cube
+document.addEventListener("mouseup", function() {
 
-// Mouse Move
-slider.addEventListener("mousemove", function(e) {
+    selectedCube = null;
 
-    if (!isDown) return;
-
-    e.preventDefault();
-
-    const x = e.pageX - slider.offsetLeft;
-
-    const walk = x - startX;
-
-    slider.scrollLeft = scrollLeft - walk;
+    container.classList.remove("active");
 
 });
