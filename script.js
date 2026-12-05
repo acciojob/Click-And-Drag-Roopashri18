@@ -6,8 +6,11 @@ let selectedCube = null;
 let startX = 0;
 let startY = 0;
 
-let initialLeft = 0;
-let initialTop = 0;
+let startLeft = 0;
+let startTop = 0;
+
+let startRect;
+let containerRect;
 
 // Select a cube
 cubes.forEach(function(cube) {
@@ -16,13 +19,18 @@ cubes.forEach(function(cube) {
 
         selectedCube = cube;
 
+        container.classList.add("active");
+
+        cube.style.position = "relative";
+
         startX = e.clientX;
         startY = e.clientY;
 
-        initialLeft = parseFloat(getComputedStyle(cube).left) || 0;
-        initialTop = parseFloat(getComputedStyle(cube).top) || 0;
+        startLeft = parseFloat(cube.style.left) || 0;
+        startTop = parseFloat(cube.style.top) || 0;
 
-        container.classList.add("active");
+        startRect = cube.getBoundingClientRect();
+        containerRect = container.getBoundingClientRect();
 
         e.preventDefault();
 
@@ -35,31 +43,38 @@ document.addEventListener("mousemove", function(e) {
 
     if (!selectedCube) return;
 
-    const containerRect = container.getBoundingClientRect();
-    const cubeRect = selectedCube.getBoundingClientRect();
+    e.preventDefault();
+
+    const containerLeft = containerRect.left + container.clientLeft;
+    const containerTop = containerRect.top + container.clientTop;
+
+    const containerRight = containerLeft + container.clientWidth;
+    const containerBottom = containerTop + container.clientHeight;
 
     let moveX = e.clientX - startX;
     let moveY = e.clientY - startY;
 
-    // Boundary conditions
-    const minX = containerRect.left - cubeRect.left;
-    const maxX = containerRect.right - cubeRect.right;
+    // Calculate boundaries
+    const minX = containerLeft - startRect.left;
+    const maxX = containerRight - startRect.right;
 
-    const minY = containerRect.top - cubeRect.top;
-    const maxY = containerRect.bottom - cubeRect.bottom;
+    const minY = containerTop - startRect.top;
+    const maxY = containerBottom - startRect.bottom;
 
+    // Restrict movement within boundaries
     moveX = Math.max(minX, Math.min(moveX, maxX));
     moveY = Math.max(minY, Math.min(moveY, maxY));
 
-    selectedCube.style.position = "relative";
-
-    selectedCube.style.left = (initialLeft + moveX) + "px";
-    selectedCube.style.top = (initialTop + moveY) + "px";
+    // Update cube position
+    selectedCube.style.left = (startLeft + moveX) + "px";
+    selectedCube.style.top = (startTop + moveY) + "px";
 
 });
 
 // Release the cube
 document.addEventListener("mouseup", function() {
+
+    if (!selectedCube) return;
 
     selectedCube = null;
 
