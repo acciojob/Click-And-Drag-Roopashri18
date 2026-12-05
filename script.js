@@ -14,7 +14,8 @@ let maxX = 0;
 let minY = 0;
 let maxY = 0;
 
-// Select cube
+
+// Select a cube
 cubes.forEach(function(cube) {
 
     cube.addEventListener("mousedown", function(e) {
@@ -32,28 +33,14 @@ cubes.forEach(function(cube) {
         const containerRect = container.getBoundingClientRect();
         const cubeRect = cube.getBoundingClientRect();
 
-        const style = getComputedStyle(container);
+        // Get container boundaries
+        const left = containerRect.left + container.clientLeft;
+        const top = containerRect.top + container.clientTop;
 
-        // Correct container boundaries
-        const left = containerRect.left +
-            container.clientLeft +
-            parseFloat(style.paddingLeft);
+        const right = left + container.clientWidth;
+        const bottom = top + container.clientHeight;
 
-        const top = containerRect.top +
-            container.clientTop +
-            parseFloat(style.paddingTop);
-
-        const right = containerRect.left +
-            container.clientLeft +
-            container.clientWidth -
-            parseFloat(style.paddingRight);
-
-        const bottom = containerRect.top +
-            container.clientTop +
-            container.clientHeight -
-            parseFloat(style.paddingBottom);
-
-        // Calculate cube boundaries
+        // Calculate movement limits
         minX = left - cubeRect.left;
         maxX = right - cubeRect.right;
 
@@ -66,26 +53,29 @@ cubes.forEach(function(cube) {
 
 });
 
-// Drag cube
+
+// Move selected cube
 document.addEventListener("mousemove", function(e) {
 
-    if (!selectedCube) return;
+    if (selectedCube === null) {
+        return;
+    }
 
     let moveX = e.clientX - startX;
     let moveY = e.clientY - startY;
 
-    // Restrict horizontal movement
-    moveX = Math.max(minX, Math.min(moveX, maxX));
+    // Apply boundary restrictions
+    moveX = Math.min(Math.max(moveX, minX), maxX);
+    moveY = Math.min(Math.max(moveY, minY), maxY);
 
-    // Restrict vertical movement
-    moveY = Math.max(minY, Math.min(moveY, maxY));
-
+    // Update position
     selectedCube.style.left = (startLeft + moveX) + "px";
     selectedCube.style.top = (startTop + moveY) + "px";
 
 });
 
-// Drop cube
+
+// Release cube
 document.addEventListener("mouseup", function() {
 
     selectedCube = null;
