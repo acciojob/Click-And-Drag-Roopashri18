@@ -14,6 +14,8 @@ let maxX = 0;
 let minY = 0;
 let maxY = 0;
 
+
+// Select a cube
 cubes.forEach(function(cube) {
 
     cube.addEventListener("mousedown", function(e) {
@@ -31,12 +33,28 @@ cubes.forEach(function(cube) {
         const containerRect = container.getBoundingClientRect();
         const cubeRect = cube.getBoundingClientRect();
 
-        const left = containerRect.left + container.clientLeft;
-        const top = containerRect.top + container.clientTop;
+        const containerStyle = getComputedStyle(container);
 
-        const right = left + container.clientWidth;
-        const bottom = top + container.clientHeight;
+        // Container boundaries
+        const left = containerRect.left +
+            container.clientLeft +
+            parseFloat(containerStyle.paddingLeft);
 
+        const top = containerRect.top +
+            container.clientTop +
+            parseFloat(containerStyle.paddingTop);
+
+        const right = containerRect.left +
+            container.clientLeft +
+            container.clientWidth -
+            parseFloat(containerStyle.paddingRight);
+
+        const bottom = containerRect.top +
+            container.clientTop +
+            container.clientHeight -
+            parseFloat(containerStyle.paddingBottom);
+
+        // Calculate movement boundaries
         minX = left - cubeRect.left;
         maxX = right - cubeRect.right;
 
@@ -49,21 +67,32 @@ cubes.forEach(function(cube) {
 
 });
 
+
+// Move selected cube
 document.addEventListener("mousemove", function(e) {
 
-    if (!selectedCube) return;
+    if (!selectedCube) {
+        return;
+    }
 
     let moveX = e.clientX - startX;
     let moveY = e.clientY - startY;
 
+    // Restrict horizontal movement
     moveX = Math.max(minX, Math.min(moveX, maxX));
+
+    // Restrict vertical movement
     moveY = Math.max(minY, Math.min(moveY, maxY));
 
+    // Update cube position
     selectedCube.style.left = (startLeft + moveX) + "px";
+
     selectedCube.style.top = (startTop + moveY) + "px";
 
 });
 
+
+// Release selected cube
 document.addEventListener("mouseup", function() {
 
     selectedCube = null;
